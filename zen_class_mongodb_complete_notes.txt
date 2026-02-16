@@ -1,0 +1,364 @@
+ZEN CLASS PROGRAMME – MONGODB COMPLETE NOTES
+=========================================
+
+DATABASE DESIGN
+---------------
+
+1. users
+--------
+{
+  _id: ObjectId,
+  name: String,
+  email: String,
+  mentor_id: ObjectId
+}
+
+Purpose:
+- Stores student details
+- mentor_id links user to mentor
+
+
+2. codekata
+-----------
+{
+  _id: ObjectId,
+  user_id: ObjectId,
+  problems_solved: Number
+}
+
+Purpose:
+- Tracks number of problems solved by each user
+
+
+3. attendance
+-------------
+{
+  _id: ObjectId,
+  user_id: ObjectId,
+  date: ISODate,
+  status: "present" | "absent"
+}
+
+Purpose:
+- Tracks daily attendance of users
+
+
+4. topics
+---------
+{
+  _id: ObjectId,
+  topic_name: String,
+  taught_date: ISODate
+}
+
+Purpose:
+- Stores topics taught and date
+
+
+5. tasks
+--------
+{
+  _id: ObjectId,
+  topic_id: ObjectId,
+  user_id: ObjectId,
+  due_date: ISODate,
+  submitted: Boolean
+}
+
+Purpose:
+- Tracks assignment submission status
+
+
+6. company_drives
+-----------------
+{
+  _id: ObjectId,
+  company_name: String,
+  drive_date: ISODate,
+  students_appeared: [ObjectId]
+}
+
+Purpose:
+- Stores placement drive details
+- students_appeared stores users who attended
+
+
+7. mentors
+----------
+{
+  _id: ObjectId,
+  mentor_name: String,
+  mentee_count: Number
+}
+
+Purpose:
+- Stores mentor details and number of mentees
+
+Data Insertion:
+==============
+ZEN CLASS PROGRAMME – SAMPLE DATA (MONGODB)
+=====================================
+
+1. mentors collection
+---------------------
+db.mentors.insertMany([
+  {
+    _id: ObjectId("660000000000000000000001"),
+    mentor_name: "Ravi",
+    mentee_count: 18
+  },
+  {
+    _id: ObjectId("660000000000000000000002"),
+    mentor_name: "Suresh",
+    mentee_count: 12
+  }
+])
+
+
+2. users collection
+-------------------
+db.users.insertMany([
+  {
+    _id: ObjectId("650000000000000000000001"),
+    name: "Praveen",
+    email: "praveen@gmail.com",
+    mentor_id: ObjectId("660000000000000000000001")
+  },
+  {
+    _id: ObjectId("650000000000000000000002"),
+    name: "Anitha",
+    email: "anitha@gmail.com",
+    mentor_id: ObjectId("660000000000000000000001")
+  },
+  {
+    _id: ObjectId("650000000000000000000003"),
+    name: "Rahul",
+    email: "rahul@gmail.com",
+    mentor_id: ObjectId("660000000000000000000002")
+  }
+])
+
+
+3. codekata collection
+---------------------
+db.codekata.insertMany([
+  {
+    user_id: ObjectId("650000000000000000000001"),
+    problems_solved: 120
+  },
+  {
+    user_id: ObjectId("650000000000000000000002"),
+    problems_solved: 85
+  },
+  {
+    user_id: ObjectId("650000000000000000000003"),
+    problems_solved: 40
+  }
+])
+
+
+4. topics collection
+--------------------
+db.topics.insertMany([
+  {
+    _id: ObjectId("670000000000000000000001"),
+    topic_name: "MongoDB Basics",
+    taught_date: ISODate("2020-10-05")
+  },
+  {
+    _id: ObjectId("670000000000000000000002"),
+    topic_name: "MongoDB Aggregation",
+    taught_date: ISODate("2020-10-15")
+  },
+  {
+    _id: ObjectId("670000000000000000000003"),
+    topic_name: "Node.js Intro",
+    taught_date: ISODate("2020-09-25")
+  }
+])
+
+
+5. tasks collection
+-------------------
+db.tasks.insertMany([
+  {
+    topic_id: ObjectId("670000000000000000000001"),
+    user_id: ObjectId("650000000000000000000001"),
+    due_date: ISODate("2020-10-10"),
+    submitted: true
+  },
+  {
+    topic_id: ObjectId("670000000000000000000002"),
+    user_id: ObjectId("650000000000000000000002"),
+    due_date: ISODate("2020-10-20"),
+    submitted: false
+  },
+  {
+    topic_id: ObjectId("670000000000000000000002"),
+    user_id: ObjectId("650000000000000000000003"),
+    due_date: ISODate("2020-10-20"),
+    submitted: false
+  }
+])
+
+
+6. attendance collection
+------------------------
+db.attendance.insertMany([
+  {
+    user_id: ObjectId("650000000000000000000001"),
+    date: ISODate("2020-10-20"),
+    status: "present"
+  },
+  {
+    user_id: ObjectId("650000000000000000000002"),
+    date: ISODate("2020-10-20"),
+    status: "absent"
+  },
+  {
+    user_id: ObjectId("650000000000000000000003"),
+    date: ISODate("2020-10-25"),
+    status: "absent"
+  }
+])
+
+
+7. company_drives collection
+----------------------------
+db.company_drives.insertMany([
+  {
+    company_name: "Google",
+    drive_date: ISODate("2020-10-20"),
+    students_appeared: [
+      ObjectId("650000000000000000000001"),
+      ObjectId("650000000000000000000002")
+    ]
+  },
+  {
+    company_name: "Amazon",
+    drive_date: ISODate("2020-10-28"),
+    students_appeared: [
+      ObjectId("650000000000000000000001"),
+      ObjectId("650000000000000000000003")
+    ]
+  }
+])
+
+
+
+====================================================
+QUERIES AND EXPLANATIONS
+====================================================
+
+1. Find all the topics and tasks taught in the month of October
+---------------------------------------------------------------
+Topics Query:
+db.topics.find({
+  taught_date: {
+    $gte: ISODate("2020-10-01"),
+    $lte: ISODate("2020-10-31")
+  }
+})
+
+Tasks Query:
+db.tasks.find({
+  due_date: {
+    $gte: ISODate("2020-10-01"),
+    $lte: ISODate("2020-10-31")
+  }
+})
+
+Explanation:
+- Filters records between October 1 and October 31
+- $gte means greater than or equal to
+- $lte means less than or equal to
+
+
+2. Find all company drives between 15-Oct-2020 and 31-Oct-2020
+--------------------------------------------------------------
+db.company_drives.find({
+  drive_date: {
+    $gte: ISODate("2020-10-15"),
+    $lte: ISODate("2020-10-31")
+  }
+})
+
+Explanation:
+- Retrieves all placement drives conducted in the given date range
+
+
+3. Find all company drives and students who appeared for placement
+------------------------------------------------------------------
+db.company_drives.find(
+  {},
+  { company_name: 1, students_appeared: 1, _id: 0 }
+)
+
+Explanation:
+- Displays company name and list of students who attended the drive
+
+
+4. Find the number of problems solved by the user in Codekata
+-------------------------------------------------------------
+db.codekata.find(
+  { user_id: ObjectId("USER_ID") },
+  { problems_solved: 1, _id: 0 }
+)
+
+Explanation:
+- Fetches Codekata performance for a specific user
+
+
+5. Find all mentors with mentee count more than 15
+--------------------------------------------------
+db.mentors.find({
+  mentee_count: { $gt: 15 }
+})
+
+Explanation:
+- $gt means greater than
+- Filters mentors with more than 15 mentees
+
+
+6. Find number of users who are absent and task not submitted
+   between 15-Oct-2020 and 31-Oct-2020
+--------------------------------------------------------------
+db.attendance.aggregate([
+  {
+    $match: {
+      status: "absent",
+      date: {
+        $gte: ISODate("2020-10-15"),
+        $lte: ISODate("2020-10-31")
+      }
+    }
+  },
+  {
+    $lookup: {
+      from: "tasks",
+      localField: "user_id",
+      foreignField: "user_id",
+      as: "tasks"
+    }
+  },
+  { $unwind: "$tasks" },
+  {
+    $match: {
+      "tasks.submitted": false,
+      "tasks.due_date": {
+        $gte: ISODate("2020-10-15"),
+        $lte: ISODate("2020-10-31")
+      }
+    }
+  }
+])
+
+Explanation:
+- Filters absent users within date range
+- Joins tasks collection using $lookup
+- Finds users who did not submit tasks during same period
+
+
+====================================================
+END OF FILE
+====================================================
